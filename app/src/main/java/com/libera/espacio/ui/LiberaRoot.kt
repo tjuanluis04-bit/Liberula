@@ -2,6 +2,7 @@ package com.libera.espacio.ui
 
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.libera.espacio.data.AppItem
 import com.libera.espacio.data.FileItem
@@ -80,6 +82,7 @@ private fun MainShell(
     var detailFile by remember { mutableStateOf<FileItem?>(null) }
     var detailApp by remember { mutableStateOf<AppItem?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
+    val ctx = LocalContext.current
     val uninstallLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { vm.loadApps() }
@@ -139,6 +142,15 @@ private fun MainShell(
                         onOpenUsageSettings = onOpenUsageSettings,
                         onFileClick = { detailFile = it },
                         onAppClick = { detailApp = it },
+                        onAddWidget = {
+                            if (!vm.addWidget()) {
+                                Toast.makeText(
+                                    ctx,
+                                    "Mantén pulsada la pantalla de inicio, elige Widgets y busca Libera",
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                            }
+                        },
                     )
                     Tab.FILES -> FilesScreen(
                         state = state,

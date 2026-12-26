@@ -188,6 +188,7 @@ fun HomeScreen(
     onOpenUsageSettings: () -> Unit,
     onFileClick: (FileItem) -> Unit,
     onAppClick: (AppItem) -> Unit,
+    onAddWidget: () -> Unit,
 ) {
     val vol = state.volumes.firstOrNull { it.id == state.homeVolumeId } ?: state.volumes.firstOrNull()
     val scan = if (vol != null) state.scans[vol.id] else null
@@ -234,6 +235,10 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+
+        if (!state.hasWidget && state.volumes.isNotEmpty()) {
+            item(key = "widget") { WidgetCard(onAddWidget) }
         }
 
         if (!state.hasUsageAccess && state.appsLoaded) {
@@ -482,6 +487,41 @@ private fun LegendRow(seg: Seg, clickable: Boolean, onClick: () -> Unit) {
         Text(formatBytes(seg.bytes), style = MaterialTheme.typography.titleSmall)
         if (clickable) {
             Icon(Icons.Rounded.ChevronRight, null, tint = cs.outline)
+        }
+    }
+}
+
+@Composable
+private fun WidgetCard(onAdd: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Card(
+        onClick = onAdd,
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = cs.primaryContainer),
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Widgets, null, tint = cs.onPrimaryContainer)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "Widget en tu pantalla",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = cs.onPrimaryContainer,
+                )
+                Text(
+                    "Mira cuánto espacio te queda sin abrir la app.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onPrimaryContainer,
+                )
+            }
+            Text(
+                "Agregar",
+                style = MaterialTheme.typography.labelLarge,
+                color = cs.onPrimaryContainer,
+            )
         }
     }
 }

@@ -11,6 +11,12 @@ App Android que analiza la memoria interna y la tarjeta SD para mostrar qué pes
 
 La llave de firma (`libera.jks`) es fija, así que cada versión se instala encima de la anterior sin desinstalar.
 
+## Widget
+
+Mantén pulsada la pantalla de inicio, elige **Widgets** y busca **Libera** (o usa el botón **Agregar** de la pantalla de Inicio de la app).
+Muestra el espacio libre de la memoria interna y de la tarjeta SD. Se actualiza solo cada 30 minutos, al abrir la app,
+después de borrar algo y al tocar el botón de actualizar. Al tocarlo se abre Libera. Se adapta a 2x2 o 4x2.
+
 ## Permisos
 
 - Acceso a todos los archivos: para medir y borrar en la memoria interna y la SD.

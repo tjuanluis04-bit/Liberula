@@ -17,6 +17,7 @@ import com.libera.espacio.data.StorageVolumeInfo
 import com.libera.espacio.data.VolumeScan
 import com.libera.espacio.data.Volumes
 import com.libera.espacio.data.formatBytes
+import com.libera.espacio.widget.StorageWidget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -91,6 +92,7 @@ data class UiState(
     val selection: Map<String, FileItem> = emptyMap(),
     val deleting: Boolean = false,
     val treeVersion: Int = 0,
+    val hasWidget: Boolean = false,
 )
 
 /** Une las listas de "más pesados" de todos los volúmenes y aplica filtros y orden. */
@@ -145,12 +147,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val storage = Permissions.hasStorageAccess(app)
             val usage = Permissions.hasUsageAccess(app)
             val vols = withContext(Dispatchers.IO) { Volumes.detect(app) }
+            val hasWidget = withContext(Dispatchers.IO) {
+                StorageWidget.updateAll(app, vols)
+                StorageWidget.widgetCount(app) > 0
+            }
             val before = _state.value
             _state.update { s ->
                 s.copy(
                     accessChecked = true,
                     hasStorageAccess = storage,
                     hasUsageAccess = usage,
+                    hasWidget = hasWidget,
                     volumes = vols,
                     homeVolumeId = s.homeVolumeId?.takeIf { id -> vols.any { it.id == id } }
                         ?: vols.firstOrNull()?.id,
@@ -189,6 +196,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         dup = DupState(),
                     )
                 }
+                withContext(Dispatchers.IO) { StorageWidget.updateAll(app, vols) }
             } catch (e: CancellationException) {
                 _state.update { it.copy(scanning = false) }
                 throw e
@@ -332,7 +340,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 null
             }
             if (res != null) applyFileDeletion(res.ok)
-            val vols = withContext(Dispatchers.IO) { Volumes.detect(app) }
+            val vols = withContext(Dispatchers.IO) {
+                val v = Volumes.detect(app)
+                StorageWidget.updateAll(app, v)
+                v
+            }
             _state.update { it.copy(deleting = false, selection = emptyMap(), volumes = vols) }
             if (res == null) {
                 say("No se pudo eliminar")
@@ -387,7 +399,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 null
             }
             if (res != null) applyFolderDeletion(volumeId, segs, dir.absolutePath, res)
-            val vols = withContext(Dispatchers.IO) { Volumes.detect(app) }
+            val vols = withContext(Dispatchers.IO) {
+                val v = Volumes.detect(app)
+                StorageWidget.updateAll(app, v)
+                v
+            }
             _state.update { it.copy(deleting = false, selection = emptyMap(), volumes = vols) }
             if (res == null) {
                 say("No se pudo eliminar la carpeta")
@@ -424,6 +440,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
     }
+
+    // ---------- Widget ----------
+
+    /** Le pide al launcher que agregue el widget; false si no lo permite (hay que hacerlo a mano). */
+    fun addWidget(): Boolean = StorageWidget.requestPin(app)
 
     // ---------- Duplicados ----------
 

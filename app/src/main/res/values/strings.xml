@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Libera</string>
+    <string name="widget_label">Almacenamiento</string>
+    <string name="widget_description">Mira cuánto espacio libre te queda en la memoria y en la tarjeta SD.</string>
+    <string name="widget_refresh">Actualizar</string>
+    <string name="widget_internal">Memoria interna</string>
+    <string name="widget_no_data">Sin datos</string>
 </resources>
